@@ -143,9 +143,22 @@
         <span class="status-label">Study Time:</span>
         <span class="status-value" id="studyTimeStatus">Not active</span>
       </div>
+      <div class="status-item">
+        <span class="status-label">Tracking:</span>
+        <span class="status-value" id="trackingStatus">Active</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Activities Queued:</span>
+        <span class="status-value" id="queuedActivities">0</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Last Sync:</span>
+        <span class="status-value" id="lastSync">Never</span>
+      </div>
     </div>
 
     <button class="button button-primary" id="syncButton">Sync Now</button>
+    <button class="button button-secondary" id="refreshButton">Refresh Status</button>
     <button class="button button-secondary" id="settingsButton">Open Settings</button>
     <button class="button button-secondary" id="logoutButton">Logout</button>
   </div>

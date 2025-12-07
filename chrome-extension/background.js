@@ -1,4 +1,4 @@
-import { getAuthToken, apiRequest, getSettings, saveSettings, queueActivity, queueYouTubeWatch, getActivityData, clearActivityQueues } from './storage.js';
+import { getAuthToken, setAuthToken, apiRequest, getSettings, saveSettings, queueActivity, queueYouTubeWatch, getActivityData, clearActivityQueues } from './storage.js';
 
 // Tab tracking state
 const tabData = new Map(); // tabId -> { url, title, startTime, active }
@@ -205,6 +205,9 @@ async function syncActivityToBackend() {
     if (activityQueue.length > 0 || youtubeQueue.length > 0) {
       await clearActivityQueues();
       lastSyncTime = new Date().toISOString();
+      // Update lastSync in settings storage
+      const settings = await getSettings();
+      await saveSettings({ ...settings, lastSync: lastSyncTime });
     }
   } catch (error) {
     console.error("Error syncing activity:", error);
@@ -217,11 +220,11 @@ function startSyncInterval() {
     clearInterval(syncInterval);
   }
 
-  // Sync activity every 30 seconds
+  // Sync activity every 5 minutes
   syncInterval = setInterval(async () => {
     await syncActivityToBackend();
     await recordActiveTabTime(); // Update current tab time before sync
-  }, 30000); // 30 seconds
+  }, 300000); // 5 minutes (300000 ms)
 
   // Also sync on tab close/unload
   chrome.tabs.onRemoved.addListener(async () => {
@@ -307,7 +310,7 @@ async function isStudyTime() {
 }
 
 // Handle messages from content scripts
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
   if (message.type === "youtube_video_detected") {
     queueYouTubeWatch({
       videoTitle: message.videoTitle,
@@ -319,6 +322,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   } else if (message.type === "blocked_site_accessed") {
     // Log distraction
     logDistraction(message.url, message.domain);
+    sendResponse({ success: true });
+  } else if (message.type === "auth_token_received") {
+    // Token received from login page
+    await setAuthToken(message.token);
+    // Sync settings after receiving token
+    await syncSettingsFromBackend();
+    console.log("Auth token received and saved");
+    sendResponse({ success: true });
+  } else if (message.type === "sync_now") {
+    // Manual sync trigger from popup
+    await syncSettingsFromBackend();
+    await syncActivityToBackend();
+    // Update lastSync time
+    const settings = await getSettings();
+    await saveSettings({ ...settings, lastSync: new Date().toISOString() });
     sendResponse({ success: true });
   }
   return true; // Keep channel open for async response

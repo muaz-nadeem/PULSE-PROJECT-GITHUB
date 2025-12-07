@@ -34,6 +34,11 @@
       "matches": ["*://www.youtube.com/*", "*://youtube.com/*"],
       "js": ["content/youtube-tracker.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["http://localhost:3000/*"],
+      "js": ["content/auth-token-monitor.js"],
+      "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [

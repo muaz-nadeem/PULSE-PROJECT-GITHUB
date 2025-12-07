@@ -37,16 +37,16 @@ class LLMService:
     async def _generate_openai(self, prompt: str, system_prompt: Optional[str] = None, max_tokens: int = 2000) -> str:
         """Generate using OpenAI API"""
         try:
-            import openai
+            from openai import AsyncOpenAI
             
-            client = openai.OpenAI(api_key=self.api_key)
+            client = AsyncOpenAI(api_key=self.api_key)
             
             messages = []
             if system_prompt:
                 messages.append({"role": "system", "content": system_prompt})
             messages.append({"role": "user", "content": prompt})
             
-            response = client.chat.completions.create(
+            response = await client.chat.completions.create(
                 model=self.model,
                 messages=messages,
                 max_tokens=max_tokens,
@@ -62,15 +62,15 @@ class LLMService:
     async def _generate_anthropic(self, prompt: str, system_prompt: Optional[str] = None, max_tokens: int = 2000) -> str:
         """Generate using Anthropic Claude API"""
         try:
-            import anthropic
+            from anthropic import AsyncAnthropic
             
-            client = anthropic.Anthropic(api_key=self.api_key)
+            client = AsyncAnthropic(api_key=self.api_key)
             
             message_content = prompt
             if system_prompt:
                 message_content = f"{system_prompt}\n\n{prompt}"
             
-            response = client.messages.create(
+            response = await client.messages.create(
                 model=self.model,
                 max_tokens=max_tokens,
                 messages=[{"role": "user", "content": message_content}]

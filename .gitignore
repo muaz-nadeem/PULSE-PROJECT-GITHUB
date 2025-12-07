@@ -1,0 +1,21 @@
+# Node
+node_modules/
+dist/
+build/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Environment / Secrets
+.env
+.env.*
+
+# Editor stuff
+.vscode/
+.idea/
+
+# OS-generated files
+.DS_Store
+Thumbs.db

@@ -27,6 +27,10 @@ class User(Base):
     challenges = relationship("Challenge", back_populates="user", cascade="all, delete-orphan")
     time_blocks = relationship("TimeBlock", back_populates="user", cascade="all, delete-orphan")
     notifications = relationship("Notification", back_populates="user", cascade="all, delete-orphan")
+    user_activities = relationship("UserActivity", back_populates="user", cascade="all, delete-orphan")
+    youtube_history = relationship("YouTubeWatchHistory", back_populates="user", cascade="all, delete-orphan")
+    mood_entries = relationship("MoodEntry", back_populates="user", cascade="all, delete-orphan")
+    deadline_reminders = relationship("DeadlineReminder", back_populates="user", cascade="all, delete-orphan")
 
 class Task(Base):
     __tablename__ = "tasks"
@@ -224,4 +228,58 @@ class GroupChallengeLeaderboard(Base):
     score = Column(Integer, default=0)
     
     challenge = relationship("GroupChallenge", back_populates="leaderboard")
+
+class UserActivity(Base):
+    __tablename__ = "user_activities"
+    
+    id = Column(String, primary_key=True, default=generate_uuid)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    url = Column(String, nullable=False)
+    domain = Column(String, nullable=False)
+    title = Column(String)
+    start_time = Column(DateTime(timezone=True), nullable=False)
+    end_time = Column(DateTime(timezone=True), nullable=False)
+    duration_seconds = Column(Integer, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    user = relationship("User", back_populates="user_activities")
+
+class YouTubeWatchHistory(Base):
+    __tablename__ = "youtube_watch_history"
+    
+    id = Column(String, primary_key=True, default=generate_uuid)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    video_title = Column(String, nullable=False)
+    video_id = Column(String)
+    watch_duration = Column(Integer, default=0)  # seconds
+    url = Column(String)
+    watched_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    user = relationship("User", back_populates="youtube_history")
+
+class MoodEntry(Base):
+    __tablename__ = "mood_entries"
+    
+    id = Column(String, primary_key=True, default=generate_uuid)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    mood = Column(String, nullable=False)  # excellent, good, neutral, sad, very-sad
+    notes = Column(Text)
+    date = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    user = relationship("User", back_populates="mood_entries")
+
+class DeadlineReminder(Base):
+    __tablename__ = "deadline_reminders"
+    
+    id = Column(String, primary_key=True, default=generate_uuid)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    task_id = Column(String, ForeignKey("tasks.id"), nullable=False)
+    reminder_type = Column(String, nullable=False)  # 2_days_before, 1_day_before, day_of
+    sent = Column(Boolean, default=False)
+    sent_at = Column(DateTime(timezone=True))
+    due_date = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    user = relationship("User", back_populates="deadline_reminders")
 

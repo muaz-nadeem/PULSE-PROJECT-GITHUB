@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Blocked - Pulse</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 60px 40px;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 32px;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    p {
+      font-size: 18px;
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .countdown {
+      font-size: 48px;
+      font-weight: bold;
+      color: #667eea;
+      margin: 30px 0;
+    }
+
+    .mode-info {
+      font-size: 14px;
+      color: #999;
+      margin-top: 20px;
+    }
+
+    .button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background 0.3s;
+    }
+
+    .button:hover {
+      background: #5568d3;
+    }
+
+    .button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">🚫</div>
+    <h1>Site Blocked</h1>
+    <p>This site is blocked during your study time.</p>
+    <div class="countdown" id="countdown">--</div>
+    <p class="mode-info" id="modeInfo">Please return to your studies.</p>
+    <button class="button" id="backButton" style="display: none;">Go Back</button>
+  </div>
+
+  <script>
+    (async function() {
+      // Get blocking mode from storage
+      const result = await chrome.storage.local.get(["blockingMode"]);
+      const blockingMode = result.blockingMode || "standard";
+
+      const countdownEl = document.getElementById("countdown");
+      const modeInfoEl = document.getElementById("modeInfo");
+      const backButton = document.getElementById("backButton");
+
+      if (blockingMode === "strict") {
+        countdownEl.textContent = "∞";
+        modeInfoEl.textContent = "Strict mode: No access allowed during study time.";
+        backButton.style.display = "block";
+      } else if (blockingMode === "standard") {
+        let seconds = 10;
+        countdownEl.textContent = seconds;
+        modeInfoEl.textContent = "Standard mode: You can access after a 10-second delay.";
+        
+        const timer = setInterval(() => {
+          seconds--;
+          countdownEl.textContent = seconds;
+          
+          if (seconds <= 0) {
+            clearInterval(timer);
+            countdownEl.textContent = "✓";
+            modeInfoEl.textContent = "You can now access this site.";
+            backButton.textContent = "Continue";
+          }
+        }, 1000);
+      } else if (blockingMode === "relaxed") {
+        countdownEl.textContent = "✓";
+        modeInfoEl.textContent = "Relaxed mode: Site accessible after brief delay.";
+        backButton.textContent = "Continue";
+        backButton.style.display = "block";
+      }
+
+      backButton.addEventListener("click", () => {
+        window.history.back();
+      });
+
+      // Log distraction
+      chrome.runtime.sendMessage({
+        type: "blocked_site_accessed",
+        url: window.location.href,
+        domain: window.location.hostname
+      }).catch(() => {
+        // Ignore errors
+      });
+    })();
+  </script>
+</body>
+</html>
+

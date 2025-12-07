@@ -213,3 +213,43 @@ export const teamAPI = {
     apiRequest("/team/members", { method: "POST", body: JSON.stringify(member) }),
 }
 
+// Activity Tracking API
+export const activityAPI = {
+  createTabActivities: (activities: any[]) =>
+    apiRequest("/activity/tabs", { method: "POST", body: JSON.stringify({ activities }) }),
+  getTabActivities: (date?: string) =>
+    apiRequest(`/activity/tabs${date ? `?date_filter=${date}` : ""}`),
+  createYouTubeWatch: (watch: any) =>
+    apiRequest("/activity/youtube", { method: "POST", body: JSON.stringify(watch) }),
+  getYouTubeHistory: (date?: string) =>
+    apiRequest(`/activity/youtube${date ? `?date_filter=${date}` : ""}`),
+  getStats: (startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams();
+    if (startDate) params.append("start_date", startDate);
+    if (endDate) params.append("end_date", endDate);
+    return apiRequest(`/activity/stats?${params.toString()}`);
+  },
+}
+
+// Mood API
+export const moodAPI = {
+  create: (mood: any) => apiRequest("/mood/", { method: "POST", body: JSON.stringify(mood) }),
+  getAll: (startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams();
+    if (startDate) params.append("start_date", startDate);
+    if (endDate) params.append("end_date", endDate);
+    return apiRequest(`/mood/?${params.toString()}`);
+  },
+  getPatterns: (days: number = 30) => apiRequest(`/mood/patterns?days=${days}`),
+  getToday: () => apiRequest("/mood/today"),
+}
+
+// AI Scheduling API
+export const aiAPI = {
+  generateSchedule: (date?: string) =>
+    apiRequest("/ai/generate-schedule", {
+      method: "POST",
+      body: JSON.stringify({ date: date || new Date().toISOString().split("T")[0] }),
+    }),
+}
+

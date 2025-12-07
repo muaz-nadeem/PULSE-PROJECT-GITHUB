@@ -278,3 +278,80 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     email: Optional[str] = None
 
+# Activity Tracking Schemas
+class UserActivityBase(BaseModel):
+    url: str
+    domain: str
+    title: Optional[str] = None
+    start_time: datetime
+    end_time: datetime
+    duration_seconds: int
+
+class UserActivityCreate(UserActivityBase):
+    pass
+
+class UserActivityResponse(UserActivityBase):
+    id: str
+    user_id: str
+    created_at: datetime
+    
+    class Config:
+        from_attributes = True
+
+class ActivityBatchCreate(BaseModel):
+    activities: List[UserActivityCreate]
+
+# YouTube Watch History Schemas
+class YouTubeWatchHistoryBase(BaseModel):
+    video_title: str
+    video_id: Optional[str] = None
+    watch_duration: int = 0  # seconds
+    url: Optional[str] = None
+
+class YouTubeWatchHistoryCreate(YouTubeWatchHistoryBase):
+    pass
+
+class YouTubeWatchHistoryResponse(YouTubeWatchHistoryBase):
+    id: str
+    user_id: str
+    watched_at: datetime
+    
+    class Config:
+        from_attributes = True
+
+# Mood Entry Schemas
+class MoodEntryBase(BaseModel):
+    mood: str  # excellent, good, neutral, sad, very-sad
+    notes: Optional[str] = None
+
+class MoodEntryCreate(MoodEntryBase):
+    pass
+
+class MoodEntryResponse(MoodEntryBase):
+    id: str
+    user_id: str
+    date: datetime
+    created_at: datetime
+    
+    class Config:
+        from_attributes = True
+
+# Deadline Reminder Schemas
+class DeadlineReminderBase(BaseModel):
+    task_id: str
+    reminder_type: str  # 2_days_before, 1_day_before, day_of
+    due_date: datetime
+
+class DeadlineReminderCreate(DeadlineReminderBase):
+    pass
+
+class DeadlineReminderResponse(DeadlineReminderBase):
+    id: str
+    user_id: str
+    sent: bool
+    sent_at: Optional[datetime] = None
+    created_at: datetime
+    
+    class Config:
+        from_attributes = True
+

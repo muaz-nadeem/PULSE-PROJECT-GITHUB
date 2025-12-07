@@ -21,22 +21,39 @@ export default function DayPlanner() {
   const generateSchedule = async () => {
     setIsGenerating(true)
     setScheduleAccepted(false)
-    const highPriorityTasks = tasks
-      .filter((t) => !t.completed && t.priority === "high")
-
-    if (highPriorityTasks.length > 0) {
-      const newSchedule = highPriorityTasks.slice(0, 3).map((task, idx) => ({
-        time: `${9 + idx * 2}:00`,
-        duration: Math.min(task.timeEstimate, 120),
-        task: task.title,
-        priority: task.priority as "high" | "medium" | "low",
-      }))
-      setSchedule(newSchedule)
-      setCurrentSchedule(newSchedule)
+    
+    try {
+      const api = await import("@/lib/api")
+      const today = new Date().toISOString().split("T")[0]
+      
+      const response = await api.aiAPI.generateSchedule(today)
+      
+      if (response && response.schedule) {
+        const newSchedule = response.schedule.map((item: any) => ({
+          time: item.time,
+          duration: item.duration,
+          task: item.task,
+          priority: item.priority as "high" | "medium" | "low",
+        }))
+        setSchedule(newSchedule)
+        setCurrentSchedule(newSchedule)
+      }
+    } catch (error) {
+      console.error("Error generating schedule:", error)
+      // Fallback to simple schedule if API fails
+      const highPriorityTasks = tasks.filter((t) => !t.completed && t.priority === "high")
+      if (highPriorityTasks.length > 0) {
+        const newSchedule = highPriorityTasks.slice(0, 3).map((task, idx) => ({
+          time: `${9 + idx * 2}:00`,
+          duration: Math.min(task.timeEstimate, 120),
+          task: task.title,
+          priority: task.priority as "high" | "medium" | "low",
+        }))
+        setSchedule(newSchedule)
+        setCurrentSchedule(newSchedule)
+      }
     }
-
-    // Simulate AI scheduling
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    
     setIsGenerating(false)
   }
 

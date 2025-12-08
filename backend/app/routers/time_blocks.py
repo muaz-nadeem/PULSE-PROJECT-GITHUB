@@ -31,6 +31,25 @@ def create_time_block(
     db.refresh(db_time_block)
     return db_time_block
 
+@router.post("/batch", response_model=List[schemas.TimeBlockResponse])
+def create_time_blocks_batch(
+    time_blocks: List[schemas.TimeBlockCreate],
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db)
+):
+    new_blocks = []
+    for block_data in time_blocks:
+        db_block = models.TimeBlock(**block_data.dict(), user_id=current_user.id)
+        db.add(db_block)
+        new_blocks.append(db_block)
+    
+    db.commit()
+    for block in new_blocks:
+        db.refresh(block)
+    
+    return new_blocks
+
+
 @router.put("/{time_block_id}", response_model=schemas.TimeBlockResponse)
 def update_time_block(
     time_block_id: str,

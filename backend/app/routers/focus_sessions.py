@@ -15,7 +15,7 @@ def get_focus_sessions(
 ):
     sessions = db.query(models.FocusSession).filter(
         models.FocusSession.user_id == current_user.id
-    ).offset(skip).limit(limit).order_by(models.FocusSession.date.desc()).all()
+    ).order_by(models.FocusSession.date.desc()).offset(skip).limit(limit).all()
     return sessions
 
 @router.post("/", response_model=schemas.FocusSessionResponse)

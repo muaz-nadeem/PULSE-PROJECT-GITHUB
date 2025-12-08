@@ -28,9 +28,10 @@ class User(Base):
     time_blocks = relationship("TimeBlock", back_populates="user", cascade="all, delete-orphan")
     notifications = relationship("Notification", back_populates="user", cascade="all, delete-orphan")
     user_activities = relationship("UserActivity", back_populates="user", cascade="all, delete-orphan")
-    youtube_history = relationship("YouTubeWatchHistory", back_populates="user", cascade="all, delete-orphan")
     mood_entries = relationship("MoodEntry", back_populates="user", cascade="all, delete-orphan")
+    youtube_history = relationship("YouTubeWatchHistory", back_populates="user", cascade="all, delete-orphan")
     deadline_reminders = relationship("DeadlineReminder", back_populates="user", cascade="all, delete-orphan")
+
 
 class Task(Base):
     __tablename__ = "tasks"
